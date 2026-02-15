@@ -1,74 +1,81 @@
 import type { Request, Response } from 'express';
+import { errorResponse, successResponse } from '../utils/formats';
+import Habit from '../models/habit';
 
 export const HabitController = {
   async getAll(_req: Request, res: Response) {
     try {
-      // const habits = await HabitModel.findAll();
-      // res.json(habits);
+      const habits = await Habit.find().sort({ createdAt: -1 });
+      return successResponse(res, habits);
     } catch (error) {
       console.error('Error fetching habits:', error);
-      res.status(500).json({ error: 'Failed to fetch habits' });
+      return errorResponse(res, 'Failed to fetch habits');
     }
   },
 
   async getById(req: Request, res: Response) {
     try {
       const { id } = req.params;
-      // const habit = await HabitModel.findById(id);
-      // if (!habit) {
-      //   return res.status(404).json({ error: 'Habit not found' });
-      // }
-      // res.json(habit);
+      const habit = await Habit.findById(id);
+      if (!habit) {
+        return errorResponse(res, 'Habit not found', 404);
+      }
+      return successResponse(res, habit);
     } catch (error) {
       console.error('Error fetching habit:', error);
-      res.status(500).json({ error: 'Failed to fetch habit' });
+      return errorResponse(res, 'Failed to fetch habit');
     }
   },
 
   async create(req: Request, res: Response) {
     try {
-      const { name, description, color } = req.body;
+      const { name, description, color, frequency } = req.body;
       if (!name) {
-        return res.status(400).json({ error: 'Name is required' });
+        return errorResponse(res, 'Name is required', 400);
       }
-      // const habit = await HabitModel.create({
-      //   name,
-      //   description,
-      //   color: color || '#22c55e',
-      // });
-      // res.status(201).json(habit);
+      await Habit.create({
+        name,
+        description,
+        color: color || '#22c55e',
+        frequency,
+      });
+      return successResponse(res, null, "Habit created successfully", 201);
     } catch (error) {
       console.error('Error creating habit:', error);
-      res.status(500).json({ error: 'Failed to create habit' });
+      return errorResponse(res, 'Failed to create habit');
     }
   },
 
   async update(req: Request, res: Response) {
     try {
       const { id } = req.params;
-      const { name, description, color } = req.body;
-      // const habit = await HabitModel.update(id, { name, description, color });
-      // if (!habit) {
-      //   return res.status(404).json({ error: 'Habit not found' });
-      // }
-      // res.json(habit);
+      const { name, description, color, frequency, streak } = req.body;
+      const habit = await Habit.findByIdAndUpdate(
+        id,
+        { name, description, color, frequency, streak },
+        { new: true, runValidators: true }
+      );
+      if (!habit) {
+        return errorResponse(res, 'Habit not found', 404);
+      }
+      return successResponse(res, null, "Habit updated successfully");
     } catch (error) {
       console.error('Error updating habit:', error);
-      res.status(500).json({ error: 'Failed to update habit' });
+      return errorResponse(res, 'Failed to update habit');
     }
   },
 
   async delete(req: Request, res: Response) {
     try {
       const { id } = req.params;
-      // const deleted = await HabitModel.delete(id);
-      // if (!deleted) {
-      //   return res.status(404).json({ error: 'Habit not found' });
-      // }
-      // res.status(204).send();
+      const deleted = await Habit.findByIdAndDelete(id);
+      if (!deleted) {
+        return errorResponse(res, 'Habit not found', 404);
+      }
+      return successResponse(res, null, "Habit deleted successfully");
     } catch (error) {
       console.error('Error deleting habit:', error);
-      res.status(500).json({ error: 'Failed to delete habit' });
+      return errorResponse(res, 'Failed to delete habit');
     }
   },
 };

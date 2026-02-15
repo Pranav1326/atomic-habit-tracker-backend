@@ -1,4 +1,4 @@
-import { MongoClient } from "mongodb";
+import mongoose from "mongoose";
 
 const buildMongoUri = () => {
   if (process.env.MONGODB_URI && process.env.MONGODB_URI.trim() !== "") {
@@ -24,15 +24,10 @@ const buildMongoUri = () => {
 
 const connectionString = buildMongoUri();
 
-export const client = new MongoClient(connectionString);
-
 export const connectToDatabase = async () => {
   try {
-    await client.connect()
-    .then(() => {
-      console.info("Connected to MongoDB");
-    })
-    .catch(err => console.error("Error connecting to MongoDB:", err));
+    await mongoose.connect(connectionString);
+    console.info("Connected to MongoDB");
   } catch (error) {
     console.error("Error connecting to MongoDB:", error);
     throw error;
