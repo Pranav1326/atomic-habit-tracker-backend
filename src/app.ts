@@ -4,6 +4,7 @@ import dotenv from 'dotenv';
 import morgan from 'morgan';
 import habitsRouter from './routes/habits.js';
 import entriesRouter from './routes/entries.js';
+import userRouter from './routes/user.js';
 
 dotenv.config();
 
@@ -20,6 +21,7 @@ app.get('/health', (_req, res) => {
 // Routes
 app.use('/habits', habitsRouter);
 app.use('/entries', entriesRouter);
+app.use('/user', userRouter);
 
 // Error handler
 app.use(
