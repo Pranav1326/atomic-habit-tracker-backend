@@ -88,7 +88,7 @@ export const EntryController = {
 
   async getHabitContributions(req: Request, res: Response) {
     try {
-      const { habitId } = req.params;
+      const habitId = req.params.habitId as string;
       const { startDate, endDate } = req.query as { startDate?: string; endDate?: string };
       if (!startDate || !endDate) {
         return errorResponse(res, 'startDate and endDate are required', 400);
@@ -103,7 +103,7 @@ export const EntryController = {
       const contributions = await Entry.aggregate([
         {
           $match: {
-            habit: habitId,
+            habit: new Types.ObjectId(habitId),
             date: { $gte: startRange.start, $lt: endRange.end },
           },
         },
@@ -124,7 +124,7 @@ export const EntryController = {
 
       const result = contributions.map((item) => ({
         date: item._id,
-        completed: item.completed === 1,
+        completed: item.completed,
       }));
 
       return successResponse(res, result);
@@ -196,7 +196,13 @@ export const EntryController = {
         await Entry.bulkWrite(bulkOps, { ordered: false });
       }
 
-      return successResponse(res, null, 'Day entries updated successfully');
+      const updatedEntries = await Entry.find({
+        date: { $gte: range.start, $lt: range.end },
+      })
+        .populate('habit')
+        .sort({ createdAt: -1 });
+
+      return successResponse(res, updatedEntries, 'Day entries updated successfully');
     } catch (error) {
       console.error('Error updating day entries:', error);
       return errorResponse(res, 'Failed to update day entries');

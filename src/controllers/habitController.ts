@@ -33,13 +33,13 @@ export const HabitController = {
       if (!name) {
         return errorResponse(res, 'Name is required', 400);
       }
-      await Habit.create({
+      const habit = await Habit.create({
         name,
         description,
         color: color || '#22c55e',
         frequency,
       });
-      return successResponse(res, null, "Habit created successfully", 201);
+      return successResponse(res, habit, "Habit created successfully", 201);
     } catch (error) {
       console.error('Error creating habit:', error);
       return errorResponse(res, 'Failed to create habit');
@@ -58,7 +58,7 @@ export const HabitController = {
       if (!habit) {
         return errorResponse(res, 'Habit not found', 404);
       }
-      return successResponse(res, null, "Habit updated successfully");
+      return successResponse(res, habit, "Habit updated successfully");
     } catch (error) {
       console.error('Error updating habit:', error);
       return errorResponse(res, 'Failed to update habit');
